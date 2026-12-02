@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+  <title>Банковская карта с раздельным сроком действия | Testing Lab</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, sans-serif;
+      --canvas: light-dark(#f5f6fb, #141b26);
+      --surface: light-dark(#fff, #1b2431);
+      --ink: light-dark(#182230, #f7f8fa);
+      --muted: light-dark(#526174, #b5c1cf);
+      --border: light-dark(#c6cfdb, #596578);
+      --accent: light-dark(#5948c9, #b8abff);
+      --on-accent: light-dark(#fff, #201548);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: var(--canvas);
+    }
+
+    main {
+      max-width: 34rem;
+      margin-inline: auto;
+      padding: clamp(1.25rem, 5vw, 2.5rem) 1rem;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(1.5rem, 5vw, 2rem);
+      line-height: 1.15;
+      letter-spacing: -.025em;
+    }
+
+    .hint {
+      margin: .75rem 0 1.25rem;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    form {
+      display: grid;
+      gap: 1rem;
+      padding: clamp(1rem, 5vw, 1.5rem);
+      border: 1px solid var(--border);
+      border-radius: 1rem;
+      background: var(--surface);
+    }
+
+    label {
+      display: grid;
+      min-width: 0;
+      gap: .375rem;
+      font-size: .875rem;
+      font-weight: 600;
+    }
+
+    fieldset {
+      min-width: 0;
+      margin: 0;
+      padding: 0;
+      border: 0;
+    }
+
+    legend {
+      margin-bottom: .5rem;
+      padding: 0;
+      font-weight: 650;
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: .75rem;
+    }
+
+    input, button {
+      width: 100%;
+      min-width: 0;
+      min-height: 2.875rem;
+      padding: .5rem .75rem;
+      border: 1px solid var(--border);
+      border-radius: .625rem;
+      background: var(--surface);
+      color: inherit;
+      font: inherit;
+      font-size: 1rem;
+    }
+
+    input::placeholder { color: var(--muted); }
+
+    :is(input, button):focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    button { font-weight: 650; }
+
+    button[type="submit"] {
+      border-color: var(--accent);
+      background: var(--accent);
+      color: var(--on-accent);
+    }
+
+    .status { margin: .75rem 0 0; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Банковская карта</h1>
+    <p class="hint">Нажми на номер карты, выбери сохранённую тестовую карту и проверь месяц и год по отдельности.</p>
+
+    <form id="card-form" method="post" autocomplete="on">
+      <label for="cc-number">
+        Номер карты
+        <input id="cc-number" name="cc-number" type="text"
+               autocomplete="cc-number" inputmode="numeric" required>
+      </label>
+
+      <label for="cc-name">
+        Имя владельца
+        <input id="cc-name" name="cc-name" type="text" autocomplete="cc-name">
+      </label>
+
+      <fieldset>
+        <legend>Срок действия</legend>
+        <div class="row">
+          <label for="cc-exp-month">
+            Месяц
+            <input id="cc-exp-month" name="cc-exp-month" type="text"
+                   autocomplete="cc-exp-month" inputmode="numeric"
+                   placeholder="ММ" maxlength="2" pattern="0?[1-9]|1[0-2]" required>
+          </label>
+          <label for="cc-exp-year">
+            Год
+            <input id="cc-exp-year" name="cc-exp-year" type="text"
+                   autocomplete="cc-exp-year" inputmode="numeric"
+                   placeholder="ГГГГ" maxlength="4" pattern="[1-9][0-9]{3}" required>
+          </label>
+        </div>
+      </fieldset>
+
+      <label for="cc-csc">
+        CVC (необязательно)
+        <input id="cc-csc" name="cc-csc" type="text"
+               autocomplete="cc-csc" inputmode="numeric"
+               maxlength="4" pattern="[0-9]{3,4}">
+      </label>
+
+      <div class="row">
+        <button type="reset">Очистить</button>
+        <button type="submit">Проверить поля</button>
+      </div>
+    </form>
+
+    <p class="status" id="status" role="status"></p>
+  </main>
+
+  <script>
+    const form = document.getElementById("card-form");
+    const status = document.getElementById("status");
+
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      status.textContent = "Поля прошли проверку. Данные не отправлены.";
+    });
+
+    form.addEventListener("input", () => { status.textContent = ""; });
+    form.addEventListener("reset", () => { status.textContent = ""; });
+  </script>
+</body>
+</html>
